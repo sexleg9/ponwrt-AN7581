@@ -153,5 +153,10 @@ uci -q commit dhcp
 uci -q commit firewall
 uci -q commit system
 
+#!/bin/sh 自动挂载未分配的磁盘
+uci set fstab.@global[0].anon_mount='1'
+uci set fstab.@global[0].auto_mount='1'
+uci -q commit fstab
+
 log "an7581-setup done"
 exit 0
