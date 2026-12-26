@@ -158,5 +158,14 @@ uci set fstab.@global[0].anon_mount='1'
 uci set fstab.@global[0].auto_mount='1'
 uci -q commit fstab
 
+# vlmcsd KMS 服务默认开启，仅限局域网
+if [ -f /etc/config/vlmcsd ]; then
+    uci -q set vlmcsd.config.enabled='1'
+    uci -q set vlmcsd.config.auto_activate='1'
+    uci -q set vlmcsd.config.internet_access='0'
+    uci -q commit vlmcsd
+    [ -x /etc/init.d/vlmcsd ] && /etc/init.d/vlmcsd enable 2>/dev/null || true
+fi
+
 log "an7581-setup done"
 exit 0
