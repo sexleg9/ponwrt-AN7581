@@ -122,7 +122,7 @@ if [ -f /etc/config/rtp2httpd ]; then
     uci -q delete rtp2httpd.@instance[0]
     uci -q batch <<'UCIEOF'
 set rtp2httpd.main=instance
-set rtp2httpd.main.enabled='1'
+set rtp2httpd.main.enabled='0'
 del rtp2httpd.main.listen
 add_list rtp2httpd.main.listen='4022'
 set rtp2httpd.main.upstream_interface='br-iptv'
