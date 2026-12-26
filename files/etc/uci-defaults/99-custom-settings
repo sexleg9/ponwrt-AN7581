@@ -210,8 +210,8 @@ commit cpufreq
 UCIEOF
 fi
 
-/etc/init.d/samba4 disable 2>/dev/null || true
-/etc/init.d/wsdd2 disable 2>/dev/null || true
+# /etc/init.d/samba4 disable 2>/dev/null || true
+# /etc/init.d/wsdd2 disable 2>/dev/null || true
 
 # 11. SSDP/WSD 组播免连接跟踪 (NOTRACK)，按幂等判断写入避免覆盖用户手动修改
 if [ -z "$(uci -q get firewall.upnp_ssdp_notrack)" ]; then
