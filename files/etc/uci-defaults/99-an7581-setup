@@ -153,5 +153,11 @@ uci -q commit dhcp
 uci -q commit firewall
 uci -q commit system
 
+#!/bin/sh
+uci set fstab.@global[0].anon_mount='1'
+uci set fstab.@global[0].auto_mount='1'
+uci commit fstab
+exit 0
+
 log "an7581-setup done"
 exit 0
