@@ -67,12 +67,12 @@ if [ -f /etc/config/maofan ]; then
 fi
 chmod -x /usr/libexec/rpcd/luci.airoha_npu.bak 2>/dev/null || true
 
-# 1.3 预置单线复用异 VLAN IPTV 桥接与端口隔离 (pon0.45 IGMP 上行 + pon0.50 组播下行)
+# 1.3 预置单线复用异 VLAN IPTV 桥接与端口隔离 (pon0.43 IGMP 上行 + pon0.50 组播下行)
 if [ -z "$(uci -q get network.iptv)" ]; then
     uci -q batch <<'UCIEOF'
-set network.pon0_45=bridge-port
-set network.pon0_45.device='pon0.45'
-set network.pon0_45.isolate='1'
+set network.pon0_43=bridge-port
+set network.pon0_43.device='pon0.43'
+set network.pon0_43.isolate='1'
 
 set network.pon0_50=bridge-port
 set network.pon0_50.device='pon0.50'
@@ -83,7 +83,7 @@ set network.br_iptv=device
 set network.br_iptv.name='br-iptv'
 set network.br_iptv.type='bridge'
 set network.br_iptv.igmp_snooping='0'
-add_list network.br_iptv.ports='pon0.45'
+add_list network.br_iptv.ports='pon0.43'
 add_list network.br_iptv.ports='pon0.50'
 
 set network.iptv=interface
@@ -137,7 +137,7 @@ set rtp2httpd.main.noudpxy='0'
 set rtp2httpd.main.workers='1'
 set rtp2httpd.main.maxclients='20'
 set rtp2httpd.main.buffer_pool_max_size='16384'
-set rtp2httpd.main.udp_rcvbuf_size='4194304'
+set rtp2httpd.main.udp_rcvbuf_size='4394304'
 set rtp2httpd.main.external_m3u='file:///www/iptv.m3u'
 commit rtp2httpd
 UCIEOF
@@ -166,10 +166,10 @@ if [ -x /etc/init.d/tailscale ] && [ ! -s /etc/tailscale/tailscaled.state ]; the
     /etc/init.d/tailscale stop 2>/dev/null || true
 fi
 
-# 3.1 默认停用空转的 ttyd 开机自启（保留软件包与 LuCI 入口，按需启用即可，节省 ~4MiB 常驻内存）
+# 3.1 默认启动空转的 ttyd 开机自启（保留软件包与 LuCI 入口，按需启用即可，节省 ~4MiB 常驻内存）
 if [ -x /etc/init.d/ttyd ]; then
-    /etc/init.d/ttyd disable 2>/dev/null || true
-    /etc/init.d/ttyd stop 2>/dev/null || true
+    /etc/init.d/ttyd enable 2>/dev/null || true
+    /etc/init.d/ttyd start 2>/dev/null || true
 fi
 
 # 4. 代理与网络配置目录预置、赋予统一调优与门控脚本权限并清理旧冲突脚本残留
@@ -333,5 +333,19 @@ if [ -x /usr/libexec/awavenue-ads.sh ]; then
     fi
     [ -x /etc/init.d/cron ] && /etc/init.d/cron enable 2>/dev/null || true
 fi
+
+# 18. vlmcsd KMS 服务默认开启，仅限局域网
+if [ -f /etc/config/vlmcsd ]; then
+    uci -q set vlmcsd.config.enabled=1
+    uci -q set vlmcsd.config.auto_activate=1
+    uci -q set vlmcsd.config.internet_access=0
+    uci -q commit vlmcsd
+    [ -x /etc/init.d/vlmcsd ] && /etc/init.d/vlmcsd enable 2>/dev/null || true
+fi
+
+# 19. 自动挂载未分配的磁盘
+uci -q set fstab.@global[0].anon_mount='1'
+uci -q set fstab.@global[0].auto_mount='1'
+uci -q commit fstab
 
 exit 0
