@@ -135,7 +135,26 @@ jobs:
             sed -i '/^CONFIG_DEVEL=/d; /^CONFIG_CCACHE=/d' .config
             printf 'CONFIG_DEVEL=y\nCONFIG_CCACHE=y\n' >> .config
           fi
+
+          # 040G-MD 无 Wi-Fi 硬件，排除 Wi-Fi 相关 LuCI 插件（defconfig 之前）
+          if grep -q '^CONFIG_TARGET_DEVICE_airoha_an7581_DEVICE_nokia_xg-040g-md.*=y' .config; then
+            echo "--> Detected Nokia XG-040G-MD (no Wi-Fi), excluding wifihistory/wifischedule..."
+            for pkg in luci-app-wifihistory luci-app-wifischedule wifischedule; do
+              sed -i "/^CONFIG_PACKAGE_${pkg}=/d" .config || true
+              echo "# CONFIG_PACKAGE_${pkg} is not set" >> .config
+            done
+          fi
+
           make defconfig
+
+          # 兜底：defconfig 可能因依赖 select 重新拉回，再排除一次
+          if grep -q '^CONFIG_TARGET_DEVICE_airoha_an7581_DEVICE_nokia_xg-040g-md.*=y' .config; then
+            for pkg in luci-app-wifihistory luci-app-wifischedule wifischedule; do
+              sed -i "/^CONFIG_PACKAGE_${pkg}=/d" .config || true
+              echo "# CONFIG_PACKAGE_${pkg} is not set" >> .config
+            done
+            make defconfig
+          fi
 
       - name: Download package sources
         run: make download -j"$(nproc)"
