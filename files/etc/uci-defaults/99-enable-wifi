@@ -1,0 +1,19 @@
+#!/bin/sh
+# 开启 2.4G 与 5G 射频
+uci set wireless.radio0.disabled='0'
+uci set wireless.radio1.disabled='0'
+
+# 2.4G 配置
+uci set wireless.default_radio0.disabled='0'
+uci set wireless.default_radio0.ssid='QWRT_46C5D2_2.4G'
+uci set wireless.default_radio0.encryption='psk2'
+uci set wireless.default_radio0.key='452115cslwd'
+
+# 5G 配置
+uci set wireless.default_radio1.disabled='0'
+uci set wireless.default_radio1.ssid='ImmortalWrt_5G'
+uci set wireless.default_radio1.encryption='psk2'
+uci set wireless.default_radio1.key='452115cslwd'
+
+uci commit wireless
+exit 0
